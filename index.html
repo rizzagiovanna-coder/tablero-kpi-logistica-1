@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablero KPI Logístico</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B2A3F;
+  --navy2:#243448;
+  --navy3:#2E4060;
+  --slate:#4A5568;
+  --slate2:#6B7A8D;
+  --orange:#E8700A;
+  --orange2:#F5892E;
+  --orange3:#FDB97D;
+  --bg:#F4F5F7;
+  --bg2:#EBEDF0;
+  --bg3:#DDE0E5;
+  --card:#FFFFFF;
+  --border:#D1D5DB;
+  --border2:#B8BCC4;
+  --text:#1B2A3F;
+  --text2:#4A5568;
+  --text3:#8A93A0;
+  --ok:#2D7D46;--ok-bg:#E6F4EC;
+  --warn:#9A5A00;--warn-bg:#FEF3E2;
+  --err:#B91C1C;--err-bg:#FEE2E2;
+  --r:6px;--r2:10px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* HDR */
+.hdr{height:54px;background:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hdr-brand{display:flex;align-items:center;gap:10px}
+.hdr-icon{width:32px;height:32px;background:var(--orange);border-radius:var(--r);display:flex;align-items:center;justify-content:center}
+.hdr-icon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+.hdr-title{font-size:14px;font-weight:700;color:#fff;letter-spacing:.3px}
+.hdr-sub{font-size:11px;color:var(--slate2);margin-top:1px}
+.pill{font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.15)}
+
+/* LAYOUT */
+.body{display:flex}
+.sidebar{width:204px;background:var(--navy);border-right:1px solid var(--navy3);padding:10px 0;position:sticky;top:54px;height:calc(100vh - 54px);overflow-y:auto;flex-shrink:0}
+.nav-grp{font-size:10px;font-weight:700;color:var(--slate2);letter-spacing:.8px;text-transform:uppercase;padding:14px 14px 4px}
+.nav{display:flex;align-items:center;gap:9px;padding:9px 12px;font-size:13px;color:rgba(255,255,255,.6);cursor:pointer;border-radius:var(--r);margin:1px 8px;transition:all .12s}
+.nav:hover{background:var(--navy2);color:#fff}
+.nav.active{background:var(--orange);color:#fff;font-weight:600}
+.nav svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2}
+
+.main{flex:1;padding:18px;overflow-y:auto;min-width:0}
+.panel{display:none}.panel.active{display:block}
+
+/* SECTION TITLE */
+.sec{font-size:12px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.sec::before{content:'';width:3px;height:14px;background:var(--orange);border-radius:2px;display:inline-block}
+.sec.mt{margin-top:20px}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px;border-top:3px solid var(--navy3)}
+.card.accent{border-top-color:var(--orange)}
+.card-lbl{font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:500}
+.card-val{font-size:28px;font-weight:700;line-height:1;color:var(--navy)}
+.card-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.pbar{height:4px;background:var(--bg2);border-radius:2px;margin-top:8px;overflow:hidden}
+.pfill{height:100%;border-radius:2px}
+.g{background:#2D7D46}.a{background:#E8700A}.r{background:#B91C1C}.b{background:var(--navy3)}
+
+/* FORM */
+.fsec{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:14px}
+.frow{display:grid;gap:10px;margin-bottom:10px}
+.frow2{grid-template-columns:1fr 1fr}
+.frow3{grid-template-columns:1fr 1fr 1fr}
+.frow1{grid-template-columns:1fr}
+@media(max-width:640px){.frow2,.frow3{grid-template-columns:1fr}}
+label{font-size:11px;color:var(--text2);display:block;margin-bottom:3px;font-weight:500}
+input,select{width:100%;font-size:12px;padding:7px 10px;border:1px solid var(--border2);border-radius:var(--r);background:#fff;color:var(--text);outline:none;transition:border .12s}
+input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 2px rgba(232,112,10,.12)}
+.btn{padding:7px 14px;border-radius:var(--r);font-size:12px;cursor:pointer;border:1px solid var(--border2);background:#fff;color:var(--text2);transition:all .12s;font-weight:500}
+.btn-p{background:var(--orange);color:#fff;border-color:var(--orange);font-weight:600}
+.btn-p:hover{background:var(--orange2);border-color:var(--orange2)}
+.btn:hover{background:var(--bg2)}
+.btn-n{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-n:hover{background:var(--navy2)}
+.btn-sm{padding:2px 8px;font-size:11px}
+.btn-d{color:var(--err);border-color:var(--err)}
+.btn-d:hover{background:var(--err-bg)}
+
+/* TABLE */
+.twrap{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow:auto;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:400px}
+th{padding:9px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--navy);background:var(--bg2);border-bottom:2px solid var(--navy3);text-transform:uppercase;letter-spacing:.4px}
+td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#F8F9FB}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.bk{background:var(--ok-bg);color:var(--ok)}
+.bw{background:var(--warn-bg);color:var(--warn)}
+.be{background:var(--err-bg);color:var(--err)}
+.bi{background:#E8F0FE;color:var(--navy)}
+.empty td{text-align:center;color:var(--text3);padding:20px;font-style:italic}
+
+/* FILTER BAR */
+.fbar{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;border-left:4px solid var(--orange)}
+.fbar-group{display:flex;flex-direction:column;min-width:125px}
+.fbar-group label{font-size:11px;color:var(--text2);margin-bottom:3px;font-weight:600}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:720px){.charts-grid{grid-template-columns:1fr}}
+.chart-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:14px}
+.chart-title{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:10px;display:flex;align-items:center;gap:5px}
+.chart-title span{font-size:14px}
+
+/* BAR CHART */
+.brow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.blabel{font-size:11px;color:var(--text2);width:90px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbg{flex:1;height:20px;background:var(--bg2);border-radius:3px;overflow:hidden}
+.bfg{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:6px;font-size:10px;font-weight:700;color:#fff;min-width:22px;transition:width .3s}
+.bpct{font-size:11px;color:var(--text3);width:34px;text-align:right;flex-shrink:0}
+
+/* CHIPS */
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.chip{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg2);color:var(--text2);border:1px solid var(--border)}
+.chip strong{color:var(--navy)}
+
+/* LINE WRAP */
+.line-wrap{width:100%;overflow:hidden}
+.no-data{font-size:11px;color:var(--text3);font-style:italic;padding:12px 0;text-align:center}
+
+/* MOTIVOS list */
+.motivo-item{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid var(--border);font-size:12px;color:var(--text2)}
+.motivo-item:last-child{border-bottom:none}
+.motivo-item:hover{background:var(--bg)}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;padding:10px 16px;border-radius:var(--r);font-size:12px;font-weight:500;display:none;z-index:9999;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-icon">
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+    </div>
+    <div>
+      <div class="hdr-title" id="hdr-t">Tablero de Operaciones Logísticas</div>
+      <div class="hdr-sub" id="hdr-s">—</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap" id="hdr-pills"></div>
+</header>
+
+<div class="body">
+  <nav class="sidebar">
+    <div class="nav-grp">Principal</div>
+    <div class="nav active" data-p="dashboard" onclick="go(this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard
+    </div>
+    <div class="nav-grp">Registro</div>
+    <div class="nav" data-p="salidas" onclick="go(this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Salidas
+    </div>
+    <div class="nav" data-p="devoluciones" onclick="go(this)">
+      <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 .5-5.5"/></svg>Devoluciones
+    </div>
+    <div class="nav" data-p="epp" onclick="go(this)">
+      <svg viewBox="0 0 24 24"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15V9a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v6"/></svg>EPP / Uniforme
+    </div>
+    <div class="nav" data-p="unidades" onclick="go(this)">
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Unidades
+    </div>
+    <div class="nav-grp">Configuración</div>
+    <div class="nav" data-p="config" onclick="go(this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.1 4.9C18.4 4.2 17.6 4.6 17 5c-.4.3-.9.4-1.4.2-.5-.2-.9-.6-1-1.1-.2-.7-.9-1.1-1.6-1.1h-2c-.7 0-1.4.4-1.6 1.1-.1.5-.5.9-1 1.1-.5.2-1 .1-1.4-.2-.6-.4-1.4-.8-2.1-.1L4.9 6.8c-.7.7-.3 1.5.1 2.1.3.4.4.9.2 1.4-.2.5-.6.9-1.1 1-.7.2-1.1.9-1.1 1.6v2c0 .7.4 1.4 1.1 1.6.5.1.9.5 1.1 1 .2.5.1 1-.2 1.4-.4.6-.8 1.4-.1 2.1l1.4 1.4c.7.7 1.5.3 2.1-.1.4-.3.9-.4 1.4-.2.5.2.9.6 1 1.1.2.7.9 1.1 1.6 1.1h2c.7 0 1.4-.4 1.6-1.1.1-.5.5-.9 1-1.1.5-.2 1-.1 1.4.2.6.4 1.4.8 2.1.1l1.4-1.4c.7-.7.3-1.5-.1-2.1-.3-.4-.4-.9-.2-1.4.2-.5.6-.9 1.1-1 .7-.2 1.1-.9 1.1-1.6v-2c0-.7-.4-1.4-1.1-1.6-.5-.1-.9-.5-1.1-1-.2-.5-.1-1 .2-1.4.4-.6.8-1.4.1-2.1z"/></svg>Configuración
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="sec">Filtros</div>
+      <div class="fbar">
+        <div class="fbar-group"><label>Desde</label><input type="date" id="f-desde"></div>
+        <div class="fbar-group"><label>Hasta</label><input type="date" id="f-hasta"></div>
+        <div class="fbar-group"><label>Chofer</label><select id="f-chofer"><option value="">Todos</option></select></div>
+        <div class="fbar-group"><label>Cliente</label><select id="f-cli"><option value="">Todos</option></select></div>
+        <div class="fbar-group"><label>Motivo devolución</label><select id="f-motivo"><option value="">Todos</option></select></div>
+        <button class="btn btn-p" onclick="applyFilters()">Aplicar</button>
+        <button class="btn" onclick="resetFilters()">Reset</button>
+      </div>
+      <div class="sec">KPIs del período</div>
+      <div class="cards" id="kpi-cards"></div>
+      <div class="sec mt">Evolución diaria</div>
+      <div class="charts-grid">
+        <div class="chart-box"><div class="chart-title"><span>📈</span> Salidas a tiempo por día (%)</div><div id="line-salidas"></div></div>
+        <div class="chart-box"><div class="chart-title"><span>📉</span> Devoluciones por día (unidades)</div><div id="line-dev"></div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-box"><div class="chart-title"><span>🦺</span> Cumplimiento EPP / Uniforme por día (%)</div><div id="line-epp"></div></div>
+        <div class="chart-box"><div class="chart-title"><span>🚛</span> Uso de flota por día (%)</div><div id="line-flota"></div></div>
+      </div>
+      <div class="sec mt">Por dimensión</div>
+      <div class="charts-grid">
+        <div class="chart-box"><div class="chart-title"><span>🧑‍✈️</span> Salidas a tiempo por chofer (%)</div><div id="bar-sal-chofer"></div></div>
+        <div class="chart-box"><div class="chart-title"><span>↩️</span> Devoluciones por motivo (unid.)</div><div id="bar-dev-tipo"></div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-box"><div class="chart-title"><span>🏪</span> Devoluciones por cliente (unid.)</div><div id="bar-dev-cli"></div></div>
+        <div class="chart-box"><div class="chart-title"><span>🗺️</span> Devoluciones por ruta (unid.)</div><div id="bar-dev-ruta"></div></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-box"><div class="chart-title"><span>🦺</span> EPP cumplimiento por chofer (%)</div><div id="bar-epp-chofer"></div></div>
+        <div class="chart-box"><div class="chart-title"><span>↩️</span> Devoluciones por chofer (unid.)</div><div id="bar-dev-chofer"></div></div>
+      </div>
+    </div>
+
+    <!-- SALIDAS -->
+    <div class="panel" id="panel-salidas">
+      <div class="sec">Registrar salida</div>
+      <div class="fsec">
+        <div class="frow frow3">
+          <div><label>Chofer</label><select id="sal-ch"><option value="">Seleccionar...</option></select></div>
+          <div><label>Hora programada</label><input type="time" id="sal-prog"></div>
+          <div><label>Hora real de salida</label><input type="time" id="sal-real"></div>
+        </div>
+        <div class="frow frow2">
+          <div><label>Fecha</label><input type="date" id="sal-fecha"></div>
+          <div><label>Observaciones</label><input id="sal-obs" placeholder="Opcional"></div>
+        </div>
+        <button class="btn btn-p" onclick="addSalida()">✅ Registrar salida</button>
+      </div>
+      <div class="chips" id="sal-chips"></div>
+      <div class="twrap">
+        <table><thead><tr><th>Fecha</th><th>Chofer</th><th>Unidad</th><th>Ruta</th><th>Prog.</th><th>Real</th><th>Estado</th><th>Obs.</th></tr></thead>
+        <tbody id="sal-tb"></tbody></table>
+      </div>
+    </div>
+
+    <!-- DEVOLUCIONES -->
+    <div class="panel" id="panel-devoluciones">
+      <div class="sec">Registrar devolución</div>
+      <div class="fsec">
+        <div class="frow frow3">
+          <div><label>Cliente</label><select id="dev-cli"><option value="">Seleccionar...</option></select></div>
+          <div><label>Chofer</label><select id="dev-ch"><option value="">Seleccionar...</option></select></div>
+          <div><label>Motivo</label><select id="dev-tipo"><option value="">Seleccionar...</option></select></div>
+        </div>
+        <div class="frow frow2">
+          <div><label>Fecha</label><input type="date" id="dev-fecha"></div>
+          <div><label>Cantidad devuelta</label><input type="number" id="dev-qty" placeholder="1" min="1"></div>
+        </div>
+        <div class="frow frow1"><div><label>Observaciones</label><input id="dev-obs" placeholder="Detalle adicional"></div></div>
+        <button class="btn btn-p" onclick="addDev()">✅ Registrar devolución</button>
+      </div>
+      <div class="chips" id="dev-chips"></div>
+      <div class="twrap">
+        <table><thead><tr><th>Fecha</th><th>Cliente</th><th>Ruta</th><th>Chofer</th><th>Unidad</th><th>Motivo</th><th>Cant.</th><th>Obs.</th></tr></thead>
+        <tbody id="dev-tb"></tbody></table>
+      </div>
+    </div>
+
+    <!-- EPP -->
+    <div class="panel" id="panel-epp">
+      <div class="sec">Registrar verificación EPP</div>
+      <div class="fsec">
+        <div class="frow frow3">
+          <div><label>Chofer</label><select id="epp-ch"><option value="">Seleccionar...</option></select></div>
+          <div><label>Fecha</label><input type="date" id="epp-fecha"></div>
+          <div><label>Turno</label><select id="epp-turno"><option>Mañana</option><option>Tarde</option><option>Noche</option></select></div>
+        </div>
+        <div class="frow frow2">
+          <div><label>EPP completo</label><select id="epp-e"><option value="1">✓ Cumple</option><option value="0">✗ No cumple</option></select></div>
+          <div><label>Uniforme completo</label><select id="epp-u"><option value="1">✓ Cumple</option><option value="0">✗ No cumple</option></select></div>
+        </div>
+        <div class="frow frow1"><div><label>Observaciones</label><input id="epp-obs" placeholder="Opcional"></div></div>
+        <button class="btn btn-p" onclick="addEPP()">✅ Registrar verificación</button>
+      </div>
+      <div class="chips" id="epp-chips"></div>
+      <div class="twrap">
+        <table><thead><tr><th>Fecha</th><th>Chofer</th><th>Turno</th><th>EPP</th><th>Uniforme</th><th>Obs.</th></tr></thead>
+        <tbody id="epp-tb"></tbody></table>
+      </div>
+    </div>
+
+    <!-- UNIDADES -->
+    <div class="panel" id="panel-unidades">
+      <div class="sec">Registrar disponibilidad de flota</div>
+      <div class="fsec">
+        <div class="frow frow2">
+          <div><label>Fecha</label><input type="date" id="uni-fecha"></div>
+          <div><label>Unidades disponibles</label><input type="number" id="uni-d" placeholder="0" min="0"></div>
+        </div>
+        <div class="frow frow2">
+          <div><label>Viajes asignados</label><input type="number" id="uni-a" placeholder="0" min="0"></div>
+          <div><label>Viajes realizados</label><input type="number" id="uni-r" placeholder="0" min="0"></div>
+        </div>
+        <button class="btn btn-p" onclick="addUni()">✅ Registrar</button>
+      </div>
+      <div class="cards" id="uni-kpis"></div>
+      <div class="twrap">
+        <table><thead><tr><th>Fecha</th><th>Disponibles</th><th>Asignados</th><th>Realizados</th><th>% Utiliz.</th><th>% Pool</th></tr></thead>
+        <tbody id="uni-tb"></tbody></table>
+      </div>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="panel" id="panel-config">
+      <div class="sec">Cuenta y supervisor</div>
+      <div class="fsec">
+        <div class="frow frow2">
+          <div><label>Nombre de cuenta</label><input id="cfg-cuenta" placeholder="Ej. Distribuidora Norte S.A."></div>
+          <div><label>Supervisor</label><input id="cfg-sup" placeholder="Ej. María García"></div>
+        </div>
+        <button class="btn btn-p" onclick="saveConfig()">💾 Guardar configuración</button>
+      </div>
+
+      <div class="sec mt">Catálogo de choferes</div>
+      <div class="fsec">
+        <div class="frow frow3">
+          <div><label>Nombre del chofer</label><input id="drv-n" placeholder="Nombre completo"></div>
+          <div><label>Unidad / Placa</label><input id="drv-u" placeholder="ABC-123"></div>
+          <div><label>Ruta asignada</label><input id="drv-r" placeholder="Zona Norte"></div>
+        </div>
+        <button class="btn btn-p" onclick="addDriver()">➕ Agregar chofer</button>
+        <div class="twrap" style="margin-top:12px">
+          <table><thead><tr><th>Chofer</th><th>Unidad</th><th>Ruta</th><th></th></tr></thead>
+          <tbody id="drv-tb"></tbody></table>
+        </div>
+      </div>
+
+      <div class="sec mt">Catálogo de clientes</div>
+      <div class="fsec">
+        <div class="frow frow2">
+          <div><label>Nombre del cliente</label><input id="cli-n" placeholder="Nombre del cliente"></div>
+          <div><label>Ruta</label><input id="cli-r" placeholder="Ruta del cliente"></div>
+        </div>
+        <button class="btn btn-p" onclick="addClient()">➕ Agregar cliente</button>
+        <div class="twrap" style="margin-top:12px">
+          <table><thead><tr><th>Cliente</th><th>Ruta</th><th></th></tr></thead>
+          <tbody id="cli-tb"></tbody></table>
+        </div>
+      </div>
+
+      <div class="sec mt">Motivos de devolución</div>
+      <div class="fsec">
+        <div style="font-size:12px;color:var(--text2);background:var(--bg2);border-radius:var(--r);padding:9px 12px;margin-bottom:12px;border-left:3px solid var(--orange)">
+          Configura los motivos que aparecerán al registrar devoluciones. Estos también se usan como filtro en el Dashboard.
+        </div>
+        <div class="frow frow2" style="margin-bottom:10px">
+          <div><label>Nuevo motivo</label><input id="mot-new" placeholder="Ej. Temperatura incorrecta"></div>
+          <div style="display:flex;align-items:flex-end"><button class="btn btn-p" onclick="addMotivo()" style="width:100%">➕ Agregar motivo</button></div>
+        </div>
+        <div class="twrap">
+          <div id="mot-list"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn btn-n" onclick="exportData()">⬇ Exportar JSON</button>
+        <label class="btn btn-n" style="cursor:pointer">⬆ Importar JSON<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
+        <button class="btn btn-d" onclick="clearAll()">🗑 Limpiar todos los datos</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── Storage ─────────────────────────────────────────────────
+const S={
+  g(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},
+  s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+const DEFAULT_MOTIVOS=['Producto dañado','Pedido incorrecto','Cliente ausente','Rechazo de calidad','Exceso de cantidad','Producto vencido','Entrega fuera de horario','Otro'];
+let cfg=S.g('cfg')||{cuenta:'',sup:''};
+let drivers=S.g('drivers')||[];
+let clients=S.g('clients')||[];
+let motivos=S.g('motivos')||[...DEFAULT_MOTIVOS];
+let salidas=S.g('salidas')||[];
+let devs=S.g('devs')||[];
+let epps=S.g('epps')||[];
+let unis=S.g('unis')||[];
+function save(){S.s('cfg',cfg);S.s('drivers',drivers);S.s('clients',clients);S.s('motivos',motivos);S.s('salidas',salidas);S.s('devs',devs);S.s('epps',epps);S.s('unis',unis)}
+
+let F={desde:'',hasta:'',chofer:'',cli:'',motivo:''};
+
+// ─── Toast ───────────────────────────────────────────────────
+function toast(msg,t='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  if(t==='err'){el.style.background='#FEE2E2';el.style.color='#B91C1C';el.style.border='1px solid #FCA5A5'}
+  else{el.style.background='#E6F4EC';el.style.color='#2D7D46';el.style.border='1px solid #86EFAC'}
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none',2400);
+}
+
+// ─── Nav ─────────────────────────────────────────────────────
+function go(el){
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const p=el.dataset.p;
+  document.getElementById('panel-'+p).classList.add('active');
+  syncSelects();
+  if(p==='dashboard'){populateFilterSelects();applyFilters()}
+  if(p==='salidas')refreshSalidas();
+  if(p==='devoluciones')refreshDevs();
+  if(p==='epp')refreshEPP();
+  if(p==='unidades')refreshUnis();
+  if(p==='config'){renderDrivers();renderClients();renderMotivos()}
+}
+
+// ─── Header ──────────────────────────────────────────────────
+function setHeader(){
+  document.getElementById('hdr-t').textContent=cfg.cuenta||'Tablero de Operaciones Logísticas';
+  document.getElementById('hdr-s').textContent=cfg.sup?'Supervisor: '+cfg.sup:'—';
+  const pills=document.getElementById('hdr-pills');
+  pills.innerHTML=cfg.cuenta?`<span class="pill">${cfg.cuenta}</span>${cfg.sup?`<span class="pill">${cfg.sup}</span>`:''}`:''
+}
+
+// ─── Config ──────────────────────────────────────────────────
+function saveConfig(){
+  cfg.cuenta=document.getElementById('cfg-cuenta').value.trim();
+  cfg.sup=document.getElementById('cfg-sup').value.trim();
+  save();setHeader();toast('Configuración guardada');
+}
+
+// ─── Motivos ─────────────────────────────────────────────────
+function renderMotivos(){
+  const el=document.getElementById('mot-list');
+  if(!motivos.length){el.innerHTML='<div class="motivo-item" style="justify-content:center;color:var(--text3);font-style:italic">Sin motivos configurados</div>';syncMotivoSelects();return}
+  el.innerHTML=motivos.map((m,i)=>`
+    <div class="motivo-item">
+      <span>${m}</span>
+      <button class="btn btn-sm btn-d" onclick="rmMotivo(${i})">✕ Eliminar</button>
+    </div>`).join('');
+  syncMotivoSelects();
+}
+function addMotivo(){
+  const v=document.getElementById('mot-new').value.trim();
+  if(!v){toast('Escribe un motivo','err');return}
+  if(motivos.includes(v)){toast('Ese motivo ya existe','err');return}
+  motivos.push(v);save();document.getElementById('mot-new').value='';
+  renderMotivos();toast('Motivo agregado');
+}
+function rmMotivo(i){
+  if(!confirm('¿Eliminar este motivo?'))return;
+  motivos.splice(i,1);save();renderMotivos();
+}
+function syncMotivoSelects(){
+  ['dev-tipo','f-motivo'].forEach(id=>{
+    const s=document.getElementById(id);if(!s)return;
+    const v=s.value;
+    const placeholder=id==='dev-tipo'?'<option value="">Seleccionar...</option>':'<option value="">Todos</option>';
+    s.innerHTML=placeholder+motivos.map(m=>`<option value="${m}">${m}</option>`).join('');
+    if(v)s.value=v;
+  });
+}
+
+// ─── Selects sync ────────────────────────────────────────────
+function syncSelects(){
+  ['sal-ch','dev-ch','epp-ch'].forEach(id=>{
+    const s=document.getElementById(id);if(!s)return;
+    const v=s.value;
+    s.innerHTML='<option value="">Seleccionar...</option>'+drivers.map(d=>`<option value="${d.n}">${d.n} (${d.u})</option>`).join('');
+    if(v)s.value=v;
+  });
+  const dc=document.getElementById('dev-cli');
+  if(dc){const v=dc.value;dc.innerHTML='<option value="">Seleccionar...</option>'+clients.map(c=>`<option value="${c.n}">${c.n}</option>`).join('');if(v)dc.value=v}
+  syncMotivoSelects();
+}
+
+// ─── Filter selects ──────────────────────────────────────────
+function populateFilterSelects(){
+  const fc=document.getElementById('f-chofer'),fl=document.getElementById('f-cli');
+  const vc=fc.value,vl=fl.value;
+  fc.innerHTML='<option value="">Todos</option>'+drivers.map(d=>`<option value="${d.n}">${d.n}</option>`).join('');
+  fl.innerHTML='<option value="">Todos</option>'+clients.map(c=>`<option value="${c.n}">${c.n}</option>`).join('');
+  if(vc)fc.value=vc;if(vl)fl.value=vl;
+  syncMotivoSelects();
+  if(F.desde)document.getElementById('f-desde').value=F.desde;
+  if(F.hasta)document.getElementById('f-hasta').value=F.hasta;
+  if(F.chofer)document.getElementById('f-chofer').value=F.chofer;
+  if(F.cli)document.getElementById('f-cli').value=F.cli;
+  if(F.motivo)document.getElementById('f-motivo').value=F.motivo;
+}
+function applyFilters(){
+  F.desde=document.getElementById('f-desde').value;
+  F.hasta=document.getElementById('f-hasta').value;
+  F.chofer=document.getElementById('f-chofer').value;
+  F.cli=document.getElementById('f-cli').value;
+  F.motivo=document.getElementById('f-motivo').value;
+  renderDashboard();
+}
+function resetFilters(){
+  F={desde:'',hasta:'',chofer:'',cli:'',motivo:''};
+  ['f-desde','f-hasta'].forEach(id=>document.getElementById(id).value='');
+  ['f-chofer','f-cli','f-motivo'].forEach(id=>document.getElementById(id).value='');
+  renderDashboard();
+}
+function inRange(f){
+  if(F.desde&&f<F.desde)return false;
+  if(F.hasta&&f>F.hasta)return false;
+  return true;
+}
+
+// ─── Drivers ─────────────────────────────────────────────────
+function renderDrivers(){
+  const tb=document.getElementById('drv-tb');
+  if(!drivers.length){tb.innerHTML='<tr class="empty"><td colspan="4">Sin choferes registrados</td></tr>';syncSelects();return}
+  tb.innerHTML=drivers.map((d,i)=>`<tr><td>${d.n}</td><td>${d.u}</td><td>${d.r}</td><td><button class="btn btn-sm btn-d" onclick="rmD(${i})">✕</button></td></tr>`).join('');
+  syncSelects();
+}
+function addDriver(){
+  const n=document.getElementById('drv-n').value.trim(),u=document.getElementById('drv-u').value.trim(),r=document.getElementById('drv-r').value.trim();
+  if(!n||!u||!r){toast('Completa nombre, unidad y ruta','err');return}
+  if(drivers.find(d=>d.u===u)){toast('Esa unidad ya existe','err');return}
+  drivers.push({n,u,r});save();
+  document.getElementById('drv-n').value='';document.getElementById('drv-u').value='';document.getElementById('drv-r').value='';
+  renderDrivers();toast('Chofer agregado');
+}
+function rmD(i){if(!confirm('¿Eliminar?'))return;drivers.splice(i,1);save();renderDrivers()}
+
+// ─── Clients ─────────────────────────────────────────────────
+function renderClients(){
+  const tb=document.getElementById('cli-tb');
+  if(!clients.length){tb.innerHTML='<tr class="empty"><td colspan="3">Sin clientes registrados</td></tr>';syncSelects();return}
+  tb.innerHTML=clients.map((c,i)=>`<tr><td>${c.n}</td><td>${c.r}</td><td><button class="btn btn-sm btn-d" onclick="rmC(${i})">✕</button></td></tr>`).join('');
+  syncSelects();
+}
+function addClient(){
+  const n=document.getElementById('cli-n').value.trim(),r=document.getElementById('cli-r').value.trim();
+  if(!n||!r){toast('Completa nombre y ruta','err');return}
+  clients.push({n,r});save();
+  document.getElementById('cli-n').value='';document.getElementById('cli-r').value='';
+  renderClients();toast('Cliente agregado');
+}
+function rmC(i){if(!confirm('¿Eliminar?'))return;clients.splice(i,1);save();renderClients()}
+
+// ─── Salidas ─────────────────────────────────────────────────
+function addSalida(){
+  const ch=document.getElementById('sal-ch').value,prog=document.getElementById('sal-prog').value,real=document.getElementById('sal-real').value,fecha=document.getElementById('sal-fecha').value;
+  if(!ch||!prog||!real||!fecha){toast('Completa todos los campos','err');return}
+  const p=prog.split(':').map(Number),rr=real.split(':').map(Number),diff=(rr[0]*60+rr[1])-(p[0]*60+p[1]);
+  const drv=drivers.find(d=>d.n===ch)||{u:'—',r:'—'};
+  salidas.push({ch,u:drv.u,ruta:drv.r,prog,real,fecha,ok:diff<=0,diff,obs:document.getElementById('sal-obs').value});
+  document.getElementById('sal-obs').value='';save();refreshSalidas();toast('Salida registrada');
+}
+function refreshSalidas(){
+  syncSelects();
+  const sorted=[...salidas].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const tb=document.getElementById('sal-tb');
+  if(!sorted.length){tb.innerHTML='<tr class="empty"><td colspan="8">Sin registros</td></tr>';document.getElementById('sal-chips').innerHTML='';return}
+  const ok=salidas.filter(s=>s.ok).length,pct=Math.round(ok/salidas.length*100);
+  document.getElementById('sal-chips').innerHTML=`<span class="chip">Total: <strong>${salidas.length}</strong></span><span class="chip">A tiempo: <strong>${ok}</strong></span><span class="chip">Retraso: <strong>${salidas.length-ok}</strong></span><span class="chip">Cumplimiento: <strong>${pct}%</strong></span>`;
+  tb.innerHTML=sorted.map(s=>`<tr><td>${s.fecha}</td><td>${s.ch}</td><td>${s.u}</td><td>${s.ruta||'—'}</td><td>${s.prog}</td><td>${s.real}</td><td><span class="badge ${s.ok?'bk':'be'}">${s.ok?'A tiempo':'+'+Math.max(s.diff,0)+'min'}</span></td><td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.obs||'—'}</td></tr>`).join('');
+}
+
+// ─── Devoluciones ────────────────────────────────────────────
+function addDev(){
+  const cli=document.getElementById('dev-cli').value,ch=document.getElementById('dev-ch').value,tipo=document.getElementById('dev-tipo').value,fecha=document.getElementById('dev-fecha').value;
+  if(!cli||!ch||!tipo||!fecha){toast('Completa todos los campos','err');return}
+  const qty=parseInt(document.getElementById('dev-qty').value)||1;
+  const c=clients.find(x=>x.n===cli)||{r:'—'};const drv=drivers.find(x=>x.n===ch)||{u:'—'};
+  devs.push({cli,ruta:c.r,ch,u:drv.u,tipo,fecha,qty,obs:document.getElementById('dev-obs').value});
+  document.getElementById('dev-qty').value='';document.getElementById('dev-obs').value='';
+  save();refreshDevs();toast('Devolución registrada');
+}
+function refreshDevs(){
+  syncSelects();
+  const sorted=[...devs].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const tb=document.getElementById('dev-tb');
+  if(!sorted.length){tb.innerHTML='<tr class="empty"><td colspan="8">Sin registros</td></tr>';document.getElementById('dev-chips').innerHTML='';return}
+  const total=devs.reduce((s,d)=>s+d.qty,0);
+  document.getElementById('dev-chips').innerHTML=`<span class="chip">Eventos: <strong>${devs.length}</strong></span><span class="chip">Unidades devueltas: <strong>${total}</strong></span>`;
+  tb.innerHTML=sorted.map(d=>`<tr><td>${d.fecha}</td><td>${d.cli}</td><td>${d.ruta}</td><td>${d.ch}</td><td>${d.u}</td><td><span class="badge bw">${d.tipo}</span></td><td>${d.qty}</td><td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.obs||'—'}</td></tr>`).join('');
+}
+
+// ─── EPP ─────────────────────────────────────────────────────
+function addEPP(){
+  const ch=document.getElementById('epp-ch').value,fecha=document.getElementById('epp-fecha').value;
+  if(!ch||!fecha){toast('Selecciona chofer y fecha','err');return}
+  epps.push({ch,fecha,turno:document.getElementById('epp-turno').value,e:+document.getElementById('epp-e').value,u:+document.getElementById('epp-u').value,obs:document.getElementById('epp-obs').value});
+  document.getElementById('epp-obs').value='';save();refreshEPP();toast('Verificación registrada');
+}
+function refreshEPP(){
+  syncSelects();
+  const sorted=[...epps].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const tb=document.getElementById('epp-tb');
+  if(!sorted.length){tb.innerHTML='<tr class="empty"><td colspan="6">Sin registros</td></tr>';document.getElementById('epp-chips').innerHTML='';return}
+  const okE=epps.filter(e=>e.e).length,okU=epps.filter(e=>e.u).length;
+  document.getElementById('epp-chips').innerHTML=`<span class="chip">Verificaciones: <strong>${epps.length}</strong></span><span class="chip">EPP: <strong>${Math.round(okE/epps.length*100)}%</strong></span><span class="chip">Uniforme: <strong>${Math.round(okU/epps.length*100)}%</strong></span>`;
+  tb.innerHTML=sorted.map(e=>`<tr><td>${e.fecha}</td><td>${e.ch}</td><td>${e.turno}</td><td><span class="badge ${e.e?'bk':'be'}">${e.e?'Cumple':'No cumple'}</span></td><td><span class="badge ${e.u?'bk':'be'}">${e.u?'Cumple':'No cumple'}</span></td><td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.obs||'—'}</td></tr>`).join('');
+}
+
+// ─── Unidades ────────────────────────────────────────────────
+function addUni(){
+  const fecha=document.getElementById('uni-fecha').value,d=+document.getElementById('uni-d').value||0,a=+document.getElementById('uni-a').value||0,r=+document.getElementById('uni-r').value||0;
+  if(!fecha||!d){toast('Completa fecha y unidades','err');return}
+  unis.push({fecha,d,a,r});save();refreshUnis();toast('Registro de flota guardado');
+}
+function refreshUnis(){
+  const sorted=[...unis].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const tb=document.getElementById('uni-tb');
+  if(!sorted.length){tb.innerHTML='<tr class="empty"><td colspan="6">Sin registros</td></tr>';document.getElementById('uni-kpis').innerHTML='';return}
+  tb.innerHTML=sorted.map(u=>{
+    const ut=u.d>0?Math.round(u.a/u.d*100):0,po=u.a>0?Math.round(u.r/u.a*100):0;
+    return`<tr><td>${u.fecha}</td><td>${u.d}</td><td>${u.a}</td><td>${u.r}</td><td><span class="badge ${ut>=80?'bk':ut>=60?'bw':'be'}">${ut}%</span></td><td><span class="badge ${po>=90?'bk':po>=70?'bw':'be'}">${po}%</span></td></tr>`;
+  }).join('');
+  const last=sorted[0];const ut=last.d>0?Math.round(last.a/last.d*100):0,po=last.a>0?Math.round(last.r/last.a*100):0;
+  document.getElementById('uni-kpis').innerHTML=`
+    <div class="card accent"><div class="card-lbl">Disponibles</div><div class="card-val">${last.d}</div><div class="card-sub">${last.fecha}</div></div>
+    <div class="card"><div class="card-lbl">Asignados</div><div class="card-val">${last.a}</div></div>
+    <div class="card"><div class="card-lbl">Realizados</div><div class="card-val">${last.r}</div></div>
+    <div class="card accent"><div class="card-lbl">% Utilización</div><div class="card-val" style="color:${ut>=80?'#2D7D46':ut>=60?'#E8700A':'#B91C1C'}">${ut}%</div><div class="pbar"><div class="pfill ${ut>=80?'g':ut>=60?'a':'r'}" style="width:${ut}%"></div></div></div>
+    <div class="card accent"><div class="card-lbl">% Pool</div><div class="card-val" style="color:${po>=90?'#2D7D46':po>=70?'#E8700A':'#B91C1C'}">${po}%</div><div class="pbar"><div class="pfill ${po>=90?'g':po>=70?'a':'r'}" style="width:${po}%"></div></div></div>
+  `;
+}
+
+// ─── Chart helpers ───────────────────────────────────────────
+function barChart(el,data,colorFn){
+  if(!el)return;
+  if(!data||!data.length){el.innerHTML='<div class="no-data">Sin datos para este filtro</div>';return}
+  const max=Math.max(...data.map(d=>d.v),1);
+  el.innerHTML=data.slice(0,12).map(d=>{
+    const pct=Math.round(d.v/max*100),col=colorFn?colorFn(d):'#2E4060';
+    return`<div class="brow"><div class="blabel" title="${d.l}">${d.l}</div><div class="bbg"><div class="bfg" style="width:${Math.max(pct,8)}%;background:${col}">${d.v}</div></div><div class="bpct">${d.s!==undefined?d.s+'%':''}</div></div>`;
+  }).join('');
+}
+
+function lineChart(el,series){
+  if(!el)return;
+  const allDates=[...new Set(series.flatMap(s=>s.data.map(p=>p.d)))].sort();
+  if(!allDates.length){el.innerHTML='<div class="no-data">Sin datos para este filtro</div>';return}
+  const W=480,H=140,PL=38,PR=8,PT=10,PB=26;
+  const cW=W-PL-PR,cH=H-PT-PB;
+  const allVals=series.flatMap(s=>s.data.map(p=>p.v));
+  const maxV=Math.max(...allVals,1);
+  const xStep=cW/Math.max(allDates.length-1,1);
+  const yScale=v=>(1-v/maxV)*cH;
+  const gridLines=[0,.25,.5,.75,1].map(t=>{
+    const y=PT+t*cH,val=Math.round(maxV*(1-t));
+    return`<line x1="${PL}" x2="${PL+cW}" y1="${y}" y2="${y}" stroke="#E5E7EB" stroke-width="1"/><text x="${PL-4}" y="${y+4}" text-anchor="end" font-size="9" fill="#9CA3AF">${val}</text>`;
+  }).join('');
+  const step=Math.ceil(allDates.length/8);
+  const xLabels=allDates.filter((_,i)=>i%step===0||i===allDates.length-1).map(d=>{
+    const xi=allDates.indexOf(d);
+    return`<text x="${(PL+xi*xStep).toFixed(1)}" y="${H-4}" text-anchor="middle" font-size="9" fill="#9CA3AF">${d.slice(5)}</text>`;
+  }).join('');
+  const paths=series.map(s=>{
+    const pts=allDates.map((d,i)=>{const f=s.data.find(p=>p.d===d);return{x:PL+i*xStep,y:f!=null?PT+yScale(f.v):null}});
+    let path='';let in_=false;
+    pts.forEach(p=>{if(p.y===null){in_=false;return}if(!in_){path+=`M${p.x.toFixed(1)},${p.y.toFixed(1)}`;in_=true}else path+=`L${p.x.toFixed(1)},${p.y.toFixed(1)}`});
+    const dots=pts.filter(p=>p.y!==null).map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${s.color}" stroke="#fff" stroke-width="1.5"/>`).join('');
+    return`<path d="${path}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}`;
+  }).join('');
+  const legend=series.length>1?series.map((s,i)=>`<rect x="${8+i*100}" y="${H+6}" width="10" height="10" rx="2" fill="${s.color}"/><text x="${22+i*100}" y="${H+15}" font-size="10" fill="#6B7A8D">${s.label}</text>`).join(''):'';
+  const totalH=series.length>1?H+22:H;
+  el.innerHTML=`<div class="line-wrap"><svg viewBox="0 0 ${W} ${totalH}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+    <rect x="${PL}" y="${PT}" width="${cW}" height="${cH}" fill="#FAFBFC" rx="2"/>
+    ${gridLines}<line x1="${PL}" x2="${PL}" y1="${PT}" y2="${PT+cH}" stroke="#D1D5DB" stroke-width="1"/>
+    ${paths}${xLabels}${legend}
+  </svg></div>`;
+}
+
+// ─── Dashboard ───────────────────────────────────────────────
+function renderDashboard(){
+  const fSal=salidas.filter(s=>inRange(s.fecha)&&(!F.chofer||s.ch===F.chofer));
+  const fDev=devs.filter(d=>inRange(d.fecha)&&(!F.chofer||d.ch===F.chofer)&&(!F.cli||d.cli===F.cli)&&(!F.motivo||d.tipo===F.motivo));
+  const fEPP=epps.filter(e=>inRange(e.fecha)&&(!F.chofer||e.ch===F.chofer));
+  const fUni=unis.filter(u=>inRange(u.fecha));
+
+  const totalSal=fSal.length,okSal=fSal.filter(s=>s.ok).length,pctSal=totalSal?Math.round(okSal/totalSal*100):0;
+  const totalDev=fDev.length,totalQty=fDev.reduce((s,d)=>s+d.qty,0);
+  const totalEPP=fEPP.length,okE=fEPP.filter(e=>e.e).length,okU=fEPP.filter(e=>e.u).length;
+  const pctE=totalEPP?Math.round(okE/totalEPP*100):0,pctU=totalEPP?Math.round(okU/totalEPP*100):0;
+  const lastUni=fUni.length?[...fUni].sort((a,b)=>b.fecha.localeCompare(a.fecha))[0]:null;
+  const ut=lastUni&&lastUni.d>0?Math.round(lastUni.a/lastUni.d*100):0;
+  const po=lastUni&&lastUni.a>0?Math.round(lastUni.r/lastUni.a*100):0;
+
+  document.getElementById('kpi-cards').innerHTML=`
+    <div class="card accent"><div class="card-lbl">Salidas a tiempo</div><div class="card-val" style="color:${pctSal>=80?'#2D7D46':pctSal>=60?'#E8700A':'#B91C1C'}">${pctSal}%</div><div class="card-sub">${okSal} / ${totalSal} viajes</div><div class="pbar"><div class="pfill ${pctSal>=80?'g':pctSal>=60?'a':'r'}" style="width:${pctSal}%"></div></div></div>
+    <div class="card"><div class="card-lbl">Devoluciones</div><div class="card-val" style="color:#B91C1C">${totalDev}</div><div class="card-sub">${totalQty} unidades devueltas</div></div>
+    <div class="card accent"><div class="card-lbl">EPP cumplimiento</div><div class="card-val" style="color:${pctE>=90?'#2D7D46':pctE>=70?'#E8700A':'#B91C1C'}">${pctE}%</div><div class="card-sub">${okE} / ${totalEPP} verif.</div><div class="pbar"><div class="pfill ${pctE>=90?'g':pctE>=70?'a':'r'}" style="width:${pctE}%"></div></div></div>
+    <div class="card"><div class="card-lbl">Uniforme cumplimiento</div><div class="card-val" style="color:${pctU>=90?'#2D7D46':pctU>=70?'#E8700A':'#B91C1C'}">${pctU}%</div><div class="card-sub">${okU} / ${totalEPP} verif.</div><div class="pbar"><div class="pfill ${pctU>=90?'g':pctU>=70?'a':'r'}" style="width:${pctU}%"></div></div></div>
+    <div class="card accent"><div class="card-lbl">% Utilización flota</div><div class="card-val" style="color:${ut>=80?'#2D7D46':ut>=60?'#E8700A':'#B91C1C'}">${ut}%</div><div class="card-sub">${lastUni?lastUni.a+' asig / '+lastUni.d+' disp':'Sin datos'}</div><div class="pbar"><div class="pfill ${ut>=80?'g':ut>=60?'a':'r'}" style="width:${ut}%"></div></div></div>
+    <div class="card"><div class="card-lbl">% Uso del pool</div><div class="card-val" style="color:${po>=90?'#2D7D46':po>=70?'#E8700A':'#B91C1C'}">${po}%</div><div class="card-sub">${lastUni?lastUni.r+' real / '+lastUni.a+' asig':'Sin datos'}</div><div class="pbar"><div class="pfill ${po>=90?'g':po>=70?'a':'r'}" style="width:${po}%"></div></div></div>
+  `;
+
+  // Line charts
+  const byDS={};fSal.forEach(s=>{if(!byDS[s.fecha])byDS[s.fecha]={ok:0,tot:0};byDS[s.fecha].tot++;if(s.ok)byDS[s.fecha].ok++});
+  lineChart(document.getElementById('line-salidas'),[{label:'% A tiempo',color:'#E8700A',data:Object.entries(byDS).map(([d,v])=>({d,v:Math.round(v.ok/v.tot*100)}))}]);
+
+  const byDD={};fDev.forEach(d=>{byDD[d.fecha]=(byDD[d.fecha]||0)+d.qty});
+  lineChart(document.getElementById('line-dev'),[{label:'Unidades devueltas',color:'#B91C1C',data:Object.entries(byDD).map(([d,v])=>({d,v}))}]);
+
+  const byDE={};fEPP.forEach(e=>{if(!byDE[e.fecha])byDE[e.fecha]={oke:0,oku:0,tot:0};byDE[e.fecha].tot++;if(e.e)byDE[e.fecha].oke++;if(e.u)byDE[e.fecha].oku++});
+  lineChart(document.getElementById('line-epp'),[
+    {label:'EPP',color:'#1B2A3F',data:Object.entries(byDE).map(([d,v])=>({d,v:Math.round(v.oke/v.tot*100)}))},
+    {label:'Uniforme',color:'#E8700A',data:Object.entries(byDE).map(([d,v])=>({d,v:Math.round(v.oku/v.tot*100)}))}
+  ]);
+  lineChart(document.getElementById('line-flota'),[
+    {label:'% Utiliz.',color:'#1B2A3F',data:fUni.map(u=>({d:u.fecha,v:u.d>0?Math.round(u.a/u.d*100):0}))},
+    {label:'% Pool',color:'#E8700A',data:fUni.map(u=>({d:u.fecha,v:u.a>0?Math.round(u.r/u.a*100):0}))}
+  ]);
+
+  // Bar charts
+  const bySC={};fSal.forEach(s=>{if(!bySC[s.ch])bySC[s.ch]={ok:0,tot:0};bySC[s.ch].tot++;if(s.ok)bySC[s.ch].ok++});
+  barChart(document.getElementById('bar-sal-chofer'),Object.entries(bySC).map(([l,v])=>({l,v:Math.round(v.ok/v.tot*100),s:Math.round(v.ok/v.tot*100)})).sort((a,b)=>b.v-a.v),d=>d.v>=80?'#2D7D46':d.v>=60?'#E8700A':'#B91C1C');
+
+  const byT={};fDev.forEach(d=>{byT[d.tipo]=(byT[d.tipo]||0)+d.qty});
+  barChart(document.getElementById('bar-dev-tipo'),Object.entries(byT).sort((a,b)=>b[1]-a[1]).map(([l,v])=>({l,v})),()=>'#E8700A');
+
+  const byCL={};fDev.forEach(d=>{byCL[d.cli]=(byCL[d.cli]||0)+d.qty});
+  barChart(document.getElementById('bar-dev-cli'),Object.entries(byCL).sort((a,b)=>b[1]-a[1]).map(([l,v])=>({l,v})),()=>'#2E4060');
+
+  const byRU={};fDev.forEach(d=>{byRU[d.ruta]=(byRU[d.ruta]||0)+d.qty});
+  barChart(document.getElementById('bar-dev-ruta'),Object.entries(byRU).sort((a,b)=>b[1]-a[1]).map(([l,v])=>({l,v})),()=>'#B91C1C');
+
+  const byEC={};fEPP.forEach(e=>{if(!byEC[e.ch])byEC[e.ch]={ok:0,tot:0};byEC[e.ch].tot++;if(e.e&&e.u)byEC[e.ch].ok++});
+  barChart(document.getElementById('bar-epp-chofer'),Object.entries(byEC).map(([l,v])=>({l,v:Math.round(v.ok/v.tot*100),s:Math.round(v.ok/v.tot*100)})).sort((a,b)=>b.v-a.v),d=>d.v>=90?'#2D7D46':d.v>=70?'#E8700A':'#B91C1C');
+
+  const byDC={};fDev.forEach(d=>{byDC[d.ch]=(byDC[d.ch]||0)+d.qty});
+  barChart(document.getElementById('bar-dev-chofer'),Object.entries(byDC).sort((a,b)=>b[1]-a[1]).map(([l,v])=>({l,v})),()=>'#E8700A');
+}
+
+// ─── Export / Import ─────────────────────────────────────────
+function exportData(){
+  const blob=new Blob([JSON.stringify({cfg,drivers,clients,motivos,salidas,devs,epps,unis,v:3},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kpi_logistica_'+new Date().toISOString().slice(0,10)+'.json';a.click();toast('Exportado');
+}
+function importData(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);
+    if(d.drivers)drivers=d.drivers;if(d.clients)clients=d.clients;
+    if(d.motivos)motivos=d.motivos;
+    if(d.salidas)salidas=d.salidas;if(d.devs)devs=d.devs;
+    if(d.epps)epps=d.epps;if(d.unis)unis=d.unis;if(d.cfg)cfg=d.cfg;
+    save();setHeader();renderDrivers();renderClients();renderMotivos();
+    document.getElementById('cfg-cuenta').value=cfg.cuenta||'';
+    document.getElementById('cfg-sup').value=cfg.sup||'';
+    toast('Datos importados');
+  }catch{toast('Error al leer JSON','err')}};
+  r.readAsText(f);e.target.value='';
+}
+function clearAll(){
+  if(!confirm('¿Limpiar TODOS los datos? (los motivos se restauran a los predeterminados)'))return;
+  drivers=[];clients=[];motivos=[...DEFAULT_MOTIVOS];salidas=[];devs=[];epps=[];unis=[];
+  save();renderDrivers();renderClients();renderMotivos();toast('Datos eliminados');
+}
+
+// ─── Init ────────────────────────────────────────────────────
+document.getElementById('cfg-cuenta').value=cfg.cuenta||'';
+document.getElementById('cfg-sup').value=cfg.sup||'';
+setHeader();syncSelects();
+const today=new Date().toISOString().split('T')[0];
+['sal-fecha','dev-fecha','epp-fecha','uni-fecha'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=today});
+populateFilterSelects();renderDashboard();
+</script>
+</body>
+</html>
